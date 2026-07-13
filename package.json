@@ -1,0 +1,40 @@
+{
+  "name": "evolution-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A procedural WebGL survival game about adaptation, tradeoffs, and natural selection.",
+  "type": "module",
+  "license": "MIT",
+  "author": "TensorSpace AI",
+  "homepage": "https://github.com/tensorspace-ai/evolution-arena#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tensorspace-ai/evolution-arena.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tensorspace-ai/evolution-arena/issues"
+  },
+  "keywords": [
+    "game",
+    "webgl",
+    "three.js",
+    "survival",
+    "evolution",
+    "procedural",
+    "vite"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "npm run build",
+    "video:promo": "bash promo/render-video.sh"
+  },
+  "dependencies": {
+    "three": "^0.178.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1",
+    "vite": "^7.0.4"
+  }
+}

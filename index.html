@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#091611" />
+    <meta
+      name="description"
+      content="Evolution Arena — adapt a tiny organism to survive a living 3D ecosystem."
+    />
+    <title>Evolution Arena</title>
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <div id="boot-screen" class="boot-screen">
+      <div class="boot-orbit boot-orbit--one"></div>
+      <div class="boot-orbit boot-orbit--two"></div>
+      <div class="boot-creature" aria-hidden="true">
+        <i></i><i></i>
+      </div>
+      <p>Growing your ecosystem…</p>
+    </div>
+
+    <main id="ui" class="ui is-hidden" aria-live="polite">
+      <header class="topbar glass-panel">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div>
+            <p>Evolution</p>
+            <strong>Arena</strong>
+          </div>
+        </div>
+
+        <div class="world-state">
+          <div class="world-state__item">
+            <span id="time-icon" class="state-icon">☀</span>
+            <div><small>Cycle</small><strong id="day-label">Day 1 · Dawn</strong></div>
+          </div>
+          <span class="topbar-divider"></span>
+          <div class="world-state__item">
+            <span id="weather-icon" class="state-icon state-icon--weather">◌</span>
+            <div><small>Weather</small><strong id="weather-label">Clear</strong></div>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="sound-button" class="icon-button" type="button" aria-label="Toggle sound">♬</button>
+          <button id="help-button" class="icon-button" type="button" aria-label="Show help">?</button>
+          <button id="pause-button" class="icon-button" type="button" aria-label="Pause game">Ⅱ</button>
+        </div>
+      </header>
+
+      <aside class="survival-panel glass-panel">
+        <div class="panel-kicker"><span class="pulse-dot"></span> Live organism</div>
+        <div class="species-row">
+          <div id="species-portrait" class="species-portrait"><i></i><i></i></div>
+          <div><small>Generation <span id="generation-label">1</span></small><h2 id="species-name">Common Mossling</h2></div>
+        </div>
+
+        <div class="vitals">
+          <div class="vital">
+            <div class="vital__label"><span><i class="vital-icon vital-icon--health">♥</i> Health</span><strong id="health-value">100</strong></div>
+            <div class="meter"><i id="health-bar" class="meter__fill meter__fill--health"></i></div>
+          </div>
+          <div class="vital">
+            <div class="vital__label"><span><i class="vital-icon vital-icon--energy">ϟ</i> Energy</span><strong id="energy-value">100</strong></div>
+            <div class="meter"><i id="energy-bar" class="meter__fill meter__fill--energy"></i></div>
+          </div>
+          <div class="vital">
+            <div class="vital__label"><span><i class="vital-icon vital-icon--warmth">●</i> Warmth</span><strong id="warmth-value">100</strong></div>
+            <div class="meter"><i id="warmth-bar" class="meter__fill meter__fill--warmth"></i></div>
+          </div>
+        </div>
+
+        <div class="diet-block">
+          <div class="diet-heading"><span>Reproduction energy</span><strong id="food-count">0 / 3</strong></div>
+          <div id="food-pips" class="food-pips" aria-label="Food collected"></div>
+          <p id="diet-hint">Find luminous fruit among the grass.</p>
+        </div>
+
+        <div class="condition-row">
+          <span id="biome-chip" class="condition-chip"><i>♧</i> Sunmeadow</span>
+          <span id="condition-chip" class="condition-chip condition-chip--good"><i>✓</i> Thriving</span>
+        </div>
+      </aside>
+
+      <aside class="sense-panel glass-panel">
+        <div class="panel-title-row"><div><span class="eyebrow">Senses</span><h3>Nearby life</h3></div><span id="sense-range">24m</span></div>
+        <div class="radar-shell">
+          <div class="radar-grid"><i></i><i></i><i></i></div>
+          <div id="radar-sweep" class="radar-sweep"></div>
+          <div class="radar-player"></div>
+          <div id="radar-blips" class="radar-blips"></div>
+          <span class="radar-north">N</span>
+        </div>
+        <div class="legend">
+          <span><i class="legend-dot legend-dot--food"></i> Food</span>
+          <span><i class="legend-dot legend-dot--threat"></i> Predator</span>
+          <span><i class="legend-dot legend-dot--shelter"></i> Shelter</span>
+        </div>
+        <div id="nearby-alert" class="nearby-alert is-calm"><span>◉</span><div><small>Ecosystem pulse</small><strong>All quiet nearby</strong></div></div>
+      </aside>
+
+      <section id="objective" class="objective-card glass-panel">
+        <div class="objective-main">
+          <div id="objective-icon" class="objective-icon">✦</div>
+          <div class="objective-copy">
+            <span id="objective-kicker">First instinct</span>
+            <strong id="objective-title">Gather energy to reproduce</strong>
+            <small id="objective-detail">Follow the green glimmers · survive for <b id="survive-time">22s</b></small>
+          </div>
+          <div class="objective-progress"><i id="objective-ring"></i><span id="objective-percent">0%</span></div>
+        </div>
+        <div id="objective-side" class="objective-side">
+          <i id="side-icon">✥</i>
+          <div class="side-copy">
+            <span id="side-kicker">Side instinct</span>
+            <strong id="side-title">Roam the wilds</strong>
+          </div>
+          <span id="side-progress" class="side-progress">0m / 120m</span>
+        </div>
+      </section>
+
+      <section class="trait-dock glass-panel">
+        <div class="trait-dock__label"><span>Your</span><strong>Adaptations</strong></div>
+        <div id="trait-list" class="trait-list">
+          <div class="empty-trait"><i>⌁</i><span>Your lineage is<br />still unevolved</span></div>
+        </div>
+        <div class="generation-clock"><small>Age</small><strong id="age-label">00:00</strong></div>
+      </section>
+
+      <div id="controls-hint" class="controls-hint glass-panel">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+        <span><kbd>⇧</kbd> Sprint</span>
+        <span><kbd>Space</kbd> Leap</span>
+        <span><kbd>E</kbd> Bite</span>
+      </div>
+
+      <div id="toast-stack" class="toast-stack"></div>
+      <div id="mutation-flash" class="mutation-flash" aria-hidden="true"></div>
+      <div id="weather-vignette" class="weather-vignette" aria-hidden="true"></div>
+    </main>
+
+    <section id="start-modal" class="modal-layer modal-layer--start">
+      <div class="start-card glass-panel">
+        <div class="start-world" aria-hidden="true">
+          <div class="start-sun"></div>
+          <div class="start-hill start-hill--back"></div>
+          <div class="start-hill start-hill--front"></div>
+          <div class="start-organism"><i></i><i></i><b></b></div>
+          <span class="start-leaf start-leaf--one">◆</span>
+          <span class="start-leaf start-leaf--two">◆</span>
+        </div>
+        <div class="start-content">
+          <span class="pretitle">A living world. A blank genome.</span>
+          <h1>How will you<br /><em>evolve?</em></h1>
+          <p>Eat, explore, and outsmart a changing ecosystem. Every generation, your choices become part of your body.</p>
+          <div class="start-rules">
+            <div><i class="rule-icon rule-icon--move">✥</i><span><strong>Move freely</strong><small>Cross forests, rivers & peaks</small></span></div>
+            <div><i class="rule-icon rule-icon--survive">♥</i><span><strong>Survive naturally</strong><small>Feed, flee & find shelter</small></span></div>
+            <div><i class="rule-icon rule-icon--evolve">⌬</i><span><strong>Shape a species</strong><small>Every strength has a cost</small></span></div>
+          </div>
+          <button id="start-button" class="primary-button" type="button"><span>Enter the wild</span><i>→</i></button>
+          <small class="start-footnote">Best experienced with headphones · no account needed</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="mutation-modal" class="modal-layer is-hidden" aria-labelledby="mutation-heading">
+      <div class="mutation-card glass-panel">
+        <div class="mutation-header">
+          <div class="mutation-emblem"><i></i><span>⌬</span></div>
+          <span class="pretitle">Generation complete</span>
+          <h2 id="mutation-heading">Your offspring can <em>change.</em></h2>
+          <p>The world selects what survives. You choose what your lineage tries next.</p>
+        </div>
+        <div id="mutation-choices" class="mutation-choices"></div>
+        <p class="choice-hint">Choose one mutation · this choice becomes visible in every descendant</p>
+      </div>
+    </section>
+
+    <section id="pause-modal" class="modal-layer modal-layer--compact is-hidden">
+      <div class="compact-card glass-panel">
+        <span class="pretitle">The ecosystem waits</span>
+        <h2>Paused</h2>
+        <p>Your lineage is safe while you catch your breath.</p>
+        <button id="resume-button" class="primary-button" type="button"><span>Return to the wild</span><i>→</i></button>
+        <button id="restart-button" class="text-button" type="button">Restart lineage</button>
+      </div>
+    </section>
+
+    <section id="help-modal" class="modal-layer modal-layer--compact is-hidden">
+      <div class="compact-card help-card glass-panel">
+        <button id="close-help" class="modal-close" type="button" aria-label="Close help">×</button>
+        <span class="pretitle">Field guide</span>
+        <h2>Stay alive. Adapt.</h2>
+        <div class="help-grid">
+          <div><i>✦</i><p><strong>Green glimmers feed you</strong><small>Enough food plus survival time unlocks reproduction.</small></p></div>
+          <div><i>◇</i><p><strong>White beacons are shelter</strong><small>Caves keep you warm and hide you during storms.</small></p></div>
+          <div><i>▲</i><p><strong>Red hunters can smell you</strong><small>Run, hide in vegetation, or bite with <kbd>E</kbd>.</small></p></div>
+          <div><i>≈</i><p><strong>Each habitat selects</strong><small>River, poison, cold, and predators reward different bodies.</small></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="death-modal" class="modal-layer modal-layer--compact is-hidden">
+      <div class="compact-card glass-panel">
+        <div class="death-icon">∿</div>
+        <span class="pretitle">A branch ends</span>
+        <h2>Selection was unforgiving.</h2>
+        <p id="death-summary">But variation gives life another chance.</p>
+        <button id="retry-button" class="primary-button" type="button"><span>Try this generation again</span><i>↻</i></button>
+      </div>
+    </section>
+
+    <div id="touch-controls" class="touch-controls" aria-hidden="true">
+      <div id="joystick" class="joystick"><i id="joystick-knob"></i></div>
+      <div class="touch-actions">
+        <button id="touch-bite" type="button">Bite</button>
+        <button id="touch-leap" type="button">Leap</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
